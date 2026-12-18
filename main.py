@@ -1,67 +1,64 @@
 #!/usr/bin/env python3
-"""Emit a one-sentence excuse for being late to work.
+"""A courtroom drama, but the defendants are household electronics.
 
-The joke: the alarm clock and the GPS are locked in a custody dispute
-over the sleeper, each swearing the other one was on wake-up duty, so
-nobody actually woke anybody up.
+The alarm clock claims the GPS had morning duty. The GPS claims the
+alarm clock did. While they litigate, their human sleeps through the
+whole trial and wakes up already late for work.
 """
 
+import os
 import sys
-from pathlib import Path
 
-EXCUSE = (
-    "I am late because my alarm and my GPS had a custody dispute over "
-    "me this morning, and each one swore the other was responsible for "
-    "waking me up."
+# The verdict, delivered in exactly one sentence.
+VERDICT = (
+    "I am late because my alarm and my GPS had a custody dispute "
+    "over me this morning, and each one swore the other was "
+    "responsible for waking me up."
 )
-MAX_CHARS = 280
-SENTENCE_ENDINGS = (".", "!", "?")
+
+LIMIT = 280
+CLOSERS = ".!?"
 
 
-def check_excuse(text):
-    """Return text unchanged, or raise ValueError if it breaks a rule."""
-    problems = []
-    if not text:
-        problems.append("excuse is empty")
-    if len(text) > MAX_CHARS:
-        problems.append(f"excuse runs {len(text)} chars, cap is {MAX_CHARS}")
-    if text != text.strip():
-        problems.append("excuse has padding at an edge")
-    if "\n" in text or "\r" in text:
-        problems.append("excuse spills onto a second line")
-    endings = [mark for mark in SENTENCE_ENDINGS if mark in text]
-    if sum(text.count(mark) for mark in endings) != 1:
-        problems.append("excuse must carry exactly one sentence ending")
-    if not text.endswith(SENTENCE_ENDINGS):
-        problems.append("excuse must close with . ! or ?")
-    if problems:
-        raise ValueError("; ".join(problems))
-    text.encode("utf-8")
-    return text
+def judge(sentence):
+    """Cross-examine the sentence; return it only if it holds up."""
+    if sentence.strip() != sentence:
+        raise ValueError("padding around the sentence")
+    if any(ch in sentence for ch in "\r\n"):
+        raise ValueError("the excuse must stay on one line")
+    if not 1 <= len(sentence) <= LIMIT:
+        raise ValueError(f"length {len(sentence)} outside 1..{LIMIT}")
+    closers_found = [ch for ch in sentence if ch in CLOSERS]
+    if len(closers_found) != 1 or sentence[-1] not in CLOSERS:
+        raise ValueError("exactly one sentence, ending in . ! or ?")
+    sentence.encode("utf-8")  # must survive as clean UTF-8
+    return sentence
 
 
-def pick_destination():
-    """Prefer the sandbox output folder, else a local one."""
-    sandbox = Path("/output")
-    try:
-        sandbox.mkdir(parents=True, exist_ok=True)
-        probe = sandbox / ".write-probe"
-        probe.write_text("ok", encoding="utf-8")
-        probe.unlink()
-        return sandbox / "entry.txt"
-    except OSError:
-        local = Path.cwd() / "output"
-        local.mkdir(parents=True, exist_ok=True)
-        return local / "entry.txt"
+def courtroom():
+    """Where the verdict gets filed: sandbox first, local fallback."""
+    for folder in ("/output", os.path.join(os.getcwd(), "output")):
+        try:
+            os.makedirs(folder, exist_ok=True)
+            probe = os.path.join(folder, ".probe")
+            with open(probe, "w", encoding="utf-8") as fh:
+                fh.write("ok")
+            os.remove(probe)
+            return os.path.join(folder, "entry.txt")
+        except OSError:
+            continue
+    raise OSError("no writable folder for entry.txt")
 
 
-def run():
-    excuse = check_excuse(EXCUSE)
-    destination = pick_destination()
-    destination.write_text(excuse, encoding="utf-8")
-    print(f"excuse saved ({len(excuse)} chars) -> {destination}")
+def main():
+    sentence = judge(VERDICT)
+    path = courtroom()
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(sentence)
+    # One line for the record: what was filed, and where.
+    print(f"verdict filed: {len(sentence)} chars -> {path}")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(run())
+    sys.exit(main())

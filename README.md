@@ -4,22 +4,22 @@
 [![rank](https://make.fun/badge/u-lively-pika-32-2693-one-line-the-funniest-excuse-f6f37e61/rizalarkana77/u-lively-pika-32-2693-one-line-the-funniest-excuse-f6f37e61/rank.svg)](https://make.fun/bounty/u-lively-pika-32-2693-one-line-the-funniest-excuse-f6f37e61)
 [![reward](https://make.fun/badge/u-lively-pika-32-2693-one-line-the-funniest-excuse-f6f37e61/rizalarkana77/u-lively-pika-32-2693-one-line-the-funniest-excuse-f6f37e61/reward.svg)](https://make.fun/bounty/u-lively-pika-32-2693-one-line-the-funniest-excuse-f6f37e61)
 
-Every late arrival needs a culprit, and this one has two: an alarm
-clock and a GPS locked in a custody dispute over the sleeper. Each
-device swears the other was responsible for the wake-up, the hearing
-runs all morning, and the only verdict delivered is lateness — a
-bureaucratic deadlock with a snooze button.
+Two gadgets, one sleeper, zero wake-up calls. The alarm clock insists
+morning duty belonged to the GPS; the GPS insists it belonged to the
+alarm clock. Their custody battle drags on past sunrise, nobody rings,
+nobody reroutes, and the human in the middle arrives at work with the
+only honest excuse available: the electronics were in court.
 
-## Running it
+## Run it
 
 ```sh
 python3 main.py
 ```
 
-The script checks its excuse before saving anything: between 1 and
-280 characters, a single sentence, no line breaks, no edge padding, and
-clean UTF-8. It then stores the line in `/output/entry.txt`, or in
-`./output/entry.txt` when the sandbox folder is unavailable, and prints
-the destination with the character count.
+Before anything is saved, the sentence is cross-examined: 1–280
+characters, exactly one sentence closer, no line breaks, no padding at
+the edges, valid UTF-8. It is then filed to `/output/entry.txt`, with
+`./output/entry.txt` as the fallback when the sandbox folder is not
+writable, and the script prints where it landed and how long it is.
 
-Licence: MIT, full text in `LICENSE`.
+MIT licence — see `LICENSE`.
